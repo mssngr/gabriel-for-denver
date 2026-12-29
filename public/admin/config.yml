@@ -137,6 +137,26 @@ collections:
               name: photoAltText_es,
               widget: string,
             }
+      - label: Donations Closed
+        name: donations-closed
+        file: src/content/pages/donations-closed.yml
+        fields:
+          - { label: Heading, name: heading, widget: string }
+          - { label: Heading (Spanish), name: heading_es, widget: string }
+          - {
+              label: Content,
+              name: content,
+              widget: richtext,
+              hint: "Shown in place of the Donate page while donations are closed.",
+            }
+          - {
+              label: Content (Spanish),
+              name: content_es,
+              widget: richtext,
+              hint:
+                "Se muestra en lugar de la página de donaciones mientras están
+                cerradas.",
+            }
       - label: Volunteer
         name: volunteer
         file: src/content/pages/volunteer.yml

@@ -1,0 +1,24 @@
+---
+import { getEntry } from 'astro:content'
+import { marked } from 'marked'
+
+interface Props {
+  lang: 'en' | 'es'
+}
+
+const { lang } = Astro.props
+
+const page = await getEntry('pages', 'donations-closed')
+const heading = lang === 'es' ? page?.data.heading_es : page?.data.heading
+const content = lang === 'es' ? page?.data.content_es : page?.data.content
+const home =
+  lang === 'es'
+    ? { label: 'Volver al inicio', href: '/es' }
+    : { label: 'Return home', href: '/' }
+---
+
+<div class="w-md [&_a:not(.btn)]:link">
+  <h1>{heading}</h1>
+  <Fragment set:html={content && marked.parse(content)} />
+  <a class="btn btn-accent mt-8" href={home.href}>{home.label}</a>
+</div>

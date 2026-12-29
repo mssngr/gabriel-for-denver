@@ -1,0 +1,18 @@
+---
+import DonationsClosed from '../components/donations-closed.astro'
+import Layout from '../layouts/default.astro'
+---
+
+<Layout
+  title="Donations Closed | Gabriel for Denver"
+  description="The Gabriel for Denver campaign is over and is no longer accepting donations."
+  heroGradient
+  fullGradient
+>
+  <main
+    slot="hero"
+    class="size-full flex flex-wrap justify-center items-center gap-8 p-8 md:p-16 pb-0"
+  >
+    <DonationsClosed lang="en" />
+  </main>
+</Layout>

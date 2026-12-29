@@ -7,6 +7,7 @@ import InstagramFeed from '../components/instagram-feed.astro'
 import MyBackground from '../components/my-background/index.astro'
 import WhatWillITackle from '../components/what-will-i-tackle/index.astro'
 import Layout from '../layouts/default.astro'
+import { DONATIONS_OPEN } from '../lib/donations'
 
 const page = await getEntry('pages', 'home')
 const heading = page?.data && marked.parseInline(page.data.heading)
@@ -27,7 +28,13 @@ const content = page?.data && marked.parse(page.data.content)
     <div class="w-md hero-highlight">
       <h1 set:html={heading} />
       <Fragment set:html={content} />
-      <a class="btn btn-accent mt-8" href="/donate">Donate</a>
+      {
+        DONATIONS_OPEN && (
+          <a class="btn btn-accent mt-8" href="/donate">
+            Donate
+          </a>
+        )
+      }
     </div>
   </section>
   <main class="px-8 md:px-16 flex flex-col">
