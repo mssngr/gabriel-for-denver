@@ -10,6 +10,7 @@ import {
   X,
 } from '@lucide/astro'
 import logoDesktop from '../../assets/gfd-logo.svg'
+import { DONATIONS_OPEN } from '../../lib/donations'
 import NavMarker from './nav-marker.astro'
 
 const currentPath = Astro.url.pathname
@@ -107,9 +108,15 @@ const navItemClasses = (active: boolean) =>
         </details>
         <NavMarker active={isGetInvolvedActive} />
       </li>
-      <li>
-        <a class="btn btn-accent" href="/donate">Donate</a>
-      </li>
+      {
+        DONATIONS_OPEN && (
+          <li>
+            <a class="btn btn-accent" href="/donate">
+              Donate
+            </a>
+          </li>
+        )
+      }
       <li>
         <a
           href={`/es${currentPath}`}

@@ -1,4 +1,5 @@
 ---
+import { DONATIONS_OPEN } from '../../lib/donations'
 import type { Lang } from '../../lib/platform'
 import { ctaHeading, localized } from '../../lib/platform'
 import type { GuideEntry } from '../../lib/platform-content'
@@ -58,9 +59,13 @@ const outlineButton = 'btn border-[1.5px] border-white/45 text-lg!'
   <div>
     <h2 class="text-3xl md:text-4xl mb-6 text-balance">{heading}</h2>
     <div class="flex flex-wrap items-center gap-3">
-      <a class="btn bg-accent text-tertiary text-lg!" href={t.donateHref}>
-        {t.donate}
-      </a>
+      {
+        DONATIONS_OPEN && (
+          <a class="btn bg-accent text-tertiary text-lg!" href={t.donateHref}>
+            {t.donate}
+          </a>
+        )
+      }
       <a class={outlineButton} href={t.volunteerHref}>
         {t.volunteer}
       </a>

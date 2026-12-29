@@ -2,6 +2,7 @@
 import { marked } from 'marked'
 import type { Lang } from '../../lib/ballot'
 import { BALLOT_COPY, closingLinks } from '../../lib/ballot-copy'
+import { DONATIONS_OPEN } from '../../lib/donations'
 
 interface Props {
   credit?: string
@@ -19,7 +20,13 @@ const links = closingLinks(lang)
     <h2>{copy.ctaHeading}</h2>
     <p>{copy.ctaBody}</p>
     <div class="flex flex-wrap gap-3">
-      <a class="btn btn-accent text-lg!" href={links.donate}>{copy.donate}</a>
+      {
+        DONATIONS_OPEN && (
+          <a class="btn btn-accent text-lg!" href={links.donate}>
+            {copy.donate}
+          </a>
+        )
+      }
       <a
         class="btn border-[1.5px] border-white/60 bg-transparent text-white text-lg!"
         href={links.volunteer}>{copy.volunteer}</a
