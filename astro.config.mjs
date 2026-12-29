@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, fontProviders } from 'astro/config'
 import { shouldNoindex } from './src/lib/deploy-context'
+import { DONATIONS_OPEN, donationRedirects } from './src/lib/donations'
 import { issueRedirects } from './src/lib/redirects'
 import { includeInSitemap, readDraftGuideSlugs } from './src/lib/sitemap'
 
@@ -74,6 +75,8 @@ export default defineConfig({
     // The platform replaced /issues. These take priority over the pages that
     // still build from src/pages/issues/, which PR 4 removes.
     ...issueRedirects(),
+    // Empty while donations are open; the switch is in src/lib/donations.ts.
+    ...donationRedirects(DONATIONS_OPEN),
     '/get-involved/donate': '/donate',
     '/get-involved/donate/thank-you': '/donate/thank-you',
     '/es/get-involved/donate': '/es/donate',

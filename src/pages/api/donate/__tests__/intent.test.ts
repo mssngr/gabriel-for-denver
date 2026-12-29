@@ -2,9 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // vi.mock is hoisted above these imports, so the mocks it references must
 // come from vi.hoisted() rather than a plain module-scope const.
-const { customersCreate, paymentIntentsCreate } = vi.hoisted(() => ({
+const { customersCreate, paymentIntentsCreate, donations } = vi.hoisted(() => ({
   customersCreate: vi.fn(),
   paymentIntentsCreate: vi.fn(),
+  donations: { open: true },
+}))
+
+// Pinned here rather than read from the real switch, so the form's own rules
+// stay covered while donations are closed.
+vi.mock('../../../../lib/donations', () => ({
+  get DONATIONS_OPEN() {
+    return donations.open
+  },
 }))
 
 vi.mock('../../../../lib/stripe', () => ({
@@ -40,10 +49,31 @@ function postIntent(body: unknown) {
 }
 
 beforeEach(() => {
+  donations.open = true
   customersCreate.mockReset()
   paymentIntentsCreate.mockReset()
   customersCreate.mockResolvedValue({ id: 'cus_123' })
   paymentIntentsCreate.mockResolvedValue({ client_secret: 'secret_123' })
+})
+
+describe('closed donations', () => {
+  // The page redirect alone doesn't cover this: a tab opened before closing,
+  // or a direct request, still reaches the endpoint.
+  it('refuses a valid contribution without contacting Stripe', async () => {
+    donations.open = false
+    const res = await postIntent({ ...validDonor, amountDollars: 50 })
+    expect(res.status).toBe(403)
+    expect(customersCreate).not.toHaveBeenCalled()
+    expect(paymentIntentsCreate).not.toHaveBeenCalled()
+  })
+
+  // The form shows this message as is, in either language's page.
+  it('tells the contributor why in English and Spanish', async () => {
+    donations.open = false
+    const { error } = await (await postIntent({})).json()
+    expect(error).toContain('no longer accepting donations')
+    expect(error).toContain('Ya no aceptamos donaciones')
+  })
 })
 
 describe('request body validation', () => {

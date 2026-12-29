@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro'
+import { DONATIONS_OPEN } from '../../../lib/donations'
 import {
   canCoverFees,
   MAX_AMOUNT_CENTS,
@@ -15,7 +16,13 @@ const json = (body: object, status = 200) =>
     headers: { 'Content-Type': 'application/json' },
   })
 
+// Shown as is by the form in either language, so it carries both.
+const CLOSED_MESSAGE =
+  'We are no longer accepting donations. / Ya no aceptamos donaciones.'
+
 export const POST: APIRoute = async ({ request }) => {
+  if (!DONATIONS_OPEN) return json({ error: CLOSED_MESSAGE }, 403)
+
   let body: Record<string, unknown>
   try {
     body = await request.json()
