@@ -1,7 +1,7 @@
 # Gabriel for Denver
 
 The campaign site for Gabriel Konkle, candidate for Denver City Council At-Large.
-Built with Astro, and hosted on Cloudflare. Its words are YAML files in `src/content/`.
+Built with Astro, and hosted on Cloudflare. Most of its words are YAML files in `src/content/`.
 
 Conventions this repo expects — commands, test style, how content is
 kept — are in [AGENTS.md](AGENTS.md). Design proposals live in

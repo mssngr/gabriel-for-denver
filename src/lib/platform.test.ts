@@ -492,8 +492,7 @@ describe('schemas', () => {
     expect(guideSchema.parse(withoutStatus).status).toBe('draft')
   })
 
-  // Older entries hold related guides as a plain list of slugs, and a schema
-  // that rejected those would take the whole build down.
+  // A plain slug is the short way to write a related guide without a reason.
   it('still accepts related guides saved as plain slugs', () => {
     const withLegacyRelated = {
       ...makeGuide().data,
@@ -526,7 +525,8 @@ describe('plankAnchor', () => {
     expect(plankAnchor('legalize-multi-unit')).toBe('plank-legalize-multi-unit')
   })
 
-  // `slug` is free text, so it can hold something that is not URL-safe. The anchor is a permalink; it has to survive that.
+  // `slug` is free text, so it can hold something that is not URL-safe. The
+  // anchor is a permalink; it has to survive that.
   it('normalizes a loosely typed slug', () => {
     expect(plankAnchor('Legalize Multi Unit!')).toBe(
       'plank-legalize-multi-unit',

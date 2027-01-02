@@ -55,8 +55,8 @@ export type RelatedLink = z.infer<typeof relatedLinkObject>
 /**
  * A cross-link to another guide, with an optional one-line reason.
  *
- * Still accepts a plain slug, which older entries used. Both shapes normalize
- * to the object.
+ * Also accepts a plain slug, the short way to write one without a reason. Both
+ * shapes normalize to the object.
  */
 const relatedLink = z
   .union([z.string(), relatedLinkObject])
