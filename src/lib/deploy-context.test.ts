@@ -9,8 +9,7 @@ describe('shouldNoindex', () => {
   })
 
   it('hides a branch deploy', () => {
-    // `content` is branch-deployed on every CMS save; without this it competes
-    // with the real site as duplicate content.
+    // Without this it competes with the real site as duplicate content.
     expect(shouldNoindex('branch-deploy')).toBe(true)
   })
 

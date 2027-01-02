@@ -36,7 +36,7 @@ export function readDraftGuideSlugs(guidesDir: string = GUIDES_DIR): string[] {
 }
 
 /** Pages that exist for a purpose other than being found by a reader. */
-const NOT_FOR_READERS = /\/(admin|thank-you|404)\/?$/
+const NOT_FOR_READERS = /\/(thank-you|404)\/?$/
 const POSTS = /(^|\/)posts(\/|$)/
 /** One guide's page, in either language, capturing its slug. */
 const GUIDE_PAGE = /^\/(?:es\/)?platform\/([^/]+)\/?$/

@@ -97,7 +97,7 @@ describe('voteState', () => {
     expect(voteState(at('2026-11-05T18:00:00Z'), DATES)).toBe('over')
   })
 
-  // An editor could set the registration date before the mail-by date. Then
+  // An entry could set the registration date before the mail-by date. Then
   // there are days still early for mailing with registration already closed.
   it('reads early:closed when registration closes before the mail cutoff', () => {
     const dates = {

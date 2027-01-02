@@ -27,7 +27,7 @@ describe('titleFontSize', () => {
     }
   })
 
-  // An editor can type anything. Past the smallest size the image clamps the
+  // A title can be any length. Past the smallest size the image clamps the
   // lines instead of shrinking forever.
   it('stops at a readable floor', () => {
     expect(titleFontSize('long words '.repeat(40))).toBe(36)

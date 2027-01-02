@@ -146,7 +146,7 @@ const step = (
 
 /**
  * The how-to-vote strip for one state, in one language. The wording lives
- * here with the phase logic rather than in the CMS, so a test can check that
+ * here with the phase logic rather than in the content, so a test can check that
  * each phase says the right thing on the right day.
  */
 export function howToVote(

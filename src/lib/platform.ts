@@ -55,10 +55,8 @@ export type RelatedLink = z.infer<typeof relatedLinkObject>
 /**
  * A cross-link to another guide, with an optional one-line reason.
  *
- * Still accepts the plain slug the CMS used to store here. An editor with the
- * old admin page open could save that shape after this deploys, and a Sveltia
- * save goes straight to main — rejecting it would stop the whole site
- * building. Both shapes normalize to the object.
+ * Also accepts a plain slug, the short way to write one without a reason. Both
+ * shapes normalize to the object.
  */
 const relatedLink = z
   .union([z.string(), relatedLinkObject])
@@ -122,10 +120,8 @@ export const plankSchema = z.object({
       z.object({
         label: z.string(),
         label_es: z.string().optional(),
-        // Deliberately not `.url()`. A Sveltia save commits straight to
-        // main, so a strict URL check here turns one typo into a failed
-        // build for the whole site. The CMS field carries a `pattern` that
-        // catches it at the point of entry instead, where it is fixable.
+        // Deliberately not `.url()`. A strict URL check here turns one typo
+        // into a failed build for the whole site, over one bad link.
         url: z.string(),
       }),
     )
@@ -140,7 +136,7 @@ export type Plank = z.infer<typeof plankSchema>
  * Fields that already fall back to something sensible per language, so filling
  * one side and leaving the other is a real editorial choice rather than a gap.
  * `metaDescription` defaults to `stripMarkdown(stance)` in whichever language
- * the page is in, which is the whole reason it exists — an editor who
+ * the page is in, which is the whole reason it exists — an entry that
  * overrides only the Spanish snippet because the generated one reads badly has
  * done nothing wrong, and failing the site's build over it is exactly the
  * outcome this schema is shaped to avoid.
@@ -216,10 +212,10 @@ export type PlankHero =
 
 /**
  * What anchors a plank's band. Resolved in priority order rather than
- * validated as exactly-one-of: a Sveltia save commits straight to `main`, so a
- * schema that can reject an editor's entry is a schema that can take the whole
- * site's next build down. A plank with no figure and no quote falls back to
- * its own commitment set large, which is a perfectly good band.
+ * validated as exactly-one-of: a schema that can reject an entry is a schema
+ * that can take the whole site's next build down. A plank with no figure and
+ * no quote falls back to its own commitment set large, which is a perfectly
+ * good band.
  *
  * `caption` is a single field shared by both hero kinds — what the figure
  * counts, or who said the quote — since only one of them is ever the hero at
@@ -241,11 +237,9 @@ export function resolveHero(plank: Plank, lang: Lang): PlankHero {
 /**
  * Fails the build when a plank points at a guide that doesn't exist.
  *
- * This is not theoretical. Sveltia's relation widget fails open: when its
- * `value_field` can't be resolved, it silently substitutes the entry summary
- * and then the entry slug, so a guide saved with an empty `slug` makes every
- * plank attached to it store the guide's *title* instead. The message names
- * both sides because that is otherwise a very hard red build to read.
+ * It's an easy slip: a plank can name a guide by its title instead of its
+ * `slug`, or keep a slug the guide has since changed. The message names both
+ * sides because that is otherwise a very hard red build to read.
  */
 export function assertGuideRefs(
   guides: Entry<Guide>[],
@@ -348,7 +342,7 @@ export function assertTranslated<T extends { status: PublishStatus }>(
 
 /**
  * Display order: `order`, then `slug`. The slug tie-break means two entries
- * accidentally given the same `order` — an easy slip in the CMS — sort the same
+ * accidentally given the same `order` — an easy slip — sort the same
  * way on every build, instead of in whatever order the loader returned them.
  * A plain comparison rather than `localeCompare`, so it can't vary by locale.
  */
@@ -500,7 +494,7 @@ export function showsPlankRail(plankCount: number): boolean {
 /**
  * The id a plank's detail panel carries, and the anchor its permalink points
  * at. Namespaced so it can't collide with a section heading's own anchor, and
- * re-slugified because `slug` is free text an editor types — a permalink has
+ * re-slugified because `slug` is free text — a permalink has
  * to survive that.
  */
 export function plankAnchor(slug: string): string {
@@ -553,11 +547,11 @@ export function timelineLabel(timeline: Timeline, lang: Lang): string {
  * How many actions a guide carries, e.g. "3 actions" — the line above a
  * card's list on the platform index, and the count in a guide's meta row.
  *
- * "Action", never "promise", and never the CMS's own word "plank". A council
+ * "Action", never "promise", and never this code's own word "plank". A council
  * member proposes, champions and votes; they cannot single-handedly deliver
  * an outcome, so language that reads as a guarantee would misrepresent the
  * job. Everything a reader sees says action; `plank` stays the name of the
- * content model, in the CMS and in this file.
+ * content model.
  */
 export function actionCount(count: number, lang: Lang): string {
   const word =

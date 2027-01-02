@@ -303,7 +303,7 @@ describe('ogCaption and ogGuideCaption', () => {
   const guide = OG_GUIDE
 
   // The caption comes from the guide's own heading and date, so editing
-  // either in the CMS changes the next build's images with it.
+  // either changes the next build's images with it.
   it('captions an item image with the guide’s name and Election Day', () => {
     expect(ogCaption(guide, 'en')).toBe('Know your ballot · Nov 3')
     expect(ogCaption(guide, 'es')).toBe('Conoce tu boleta · 3 de noviembre')

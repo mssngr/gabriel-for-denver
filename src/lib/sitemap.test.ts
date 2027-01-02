@@ -41,7 +41,7 @@ describe('readDraftGuideSlugs', () => {
     expect(readDraftGuideSlugs(dir)).toEqual(['transit'])
   })
 
-  // The CMS writes `status: published` on a line of its own; anything that
+  // Entries hold `status: published` on a line of its own; anything that
   // doesn't match exactly should fail towards hiding the page, not exposing it.
   it('treats an unreadable status as a draft', () => {
     const dir = guidesDir({ 'a.yml': 'slug: transit\nstatus: publishedish\n' })
@@ -72,7 +72,6 @@ describe('includeInSitemap', () => {
 
   it('leaves out the pages that were never for readers', () => {
     for (const page of [
-      'https://gabrielfordenver.com/admin/',
       'https://gabrielfordenver.com/thank-you/',
       'https://gabrielfordenver.com/404/',
       'https://gabrielfordenver.com/posts/',
