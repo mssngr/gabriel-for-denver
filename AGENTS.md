@@ -62,9 +62,10 @@ and `src/lib/instagram.test.ts` first:
 ## Content
 
 Most of what the pages say is in `src/content/`, one YAML file per entry. The rest
-is in the code: the ballot's how-to-vote steps in `src/lib/ballot-steps.ts`, and
-the short strings in the components and pages. To change any of it, edit the file,
-in both languages, and open a PR. Merging it publishes it.
+is in the code: the ballot's fixed wording in `src/lib/ballot-copy.ts` and
+`src/lib/ballot-steps.ts`, and short strings in the components, the pages, and
+elsewhere in `src/lib/`. To change any of it, edit the file, in both languages, and
+open a PR. Merging it publishes it.
 
 The site had an editor at `/admin` until January 2027, which was retired with the
 campaign over. Its notes on what each field is for are in the history:
