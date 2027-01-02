@@ -4,7 +4,7 @@ import netlify from '@astrojs/netlify'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, fontProviders } from 'astro/config'
-import { shouldNoindex } from './src/lib/deploy-context'
+import { noindexHeaders } from './src/lib/deploy-context'
 import { DONATIONS_OPEN, donationRedirects } from './src/lib/donations'
 import { issueRedirects } from './src/lib/redirects'
 import { includeInSitemap, readDraftGuideSlugs } from './src/lib/sitemap'
@@ -13,19 +13,16 @@ import { includeInSitemap, readDraftGuideSlugs } from './src/lib/sitemap'
 // filter below runs per page.
 const draftGuideSlugs = readDraftGuideSlugs()
 
-// Keeps the `content` branch deploy out of search results; `shouldNoindex`
-// carries the reasoning and the cases. CONTEXT is set by Netlify on every build.
+// Keeps copies of the site, such as the `content` branch deploy, out of search
+// results; `noindexHeaders` carries the reasoning and the cases.
 const noindexNonProduction = () => ({
   name: 'noindex-non-production',
   hooks: {
     'astro:build:done': async ({ dir, logger }) => {
-      const context = process.env.CONTEXT
-      if (!shouldNoindex(context)) return
-      await appendFile(
-        new URL('_headers', dir),
-        '/*\n  X-Robots-Tag: noindex\n',
-      )
-      logger.info(`noindex _headers rule added for CONTEXT=${context}`)
+      const headers = noindexHeaders(process.env)
+      if (!headers) return
+      await appendFile(new URL('_headers', dir), headers)
+      logger.info(`noindex _headers rule added for ${headers.split('\n')[0]}`)
     },
   },
 })
@@ -83,6 +80,9 @@ export default defineConfig({
     '/es/get-involved/donate/thank-you': '/es/donate/thank-you',
   },
   adapter: netlify({
+    // Netlify resizes photos when a page asks for them. Cloudflare has no such
+    // service here, so its builds make every size up front.
+    imageCDN: !process.env.WORKERS_CI,
     // The site defines no edge functions, so there is nothing to emulate, and
     // the emulator shells out to a Deno that has to accept `--allow-scripts`.
     // On a machine whose Deno doesn't, `astro dev` dies with an unhandled

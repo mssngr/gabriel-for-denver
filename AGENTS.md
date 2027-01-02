@@ -177,3 +177,16 @@ deploys, not just production, or a broken `content` build is invisible until pub
 
 If content changes stop appearing on the live site, check whether the daily
 **Publish content** workflow ran, then the Netlify deploy log.
+
+### The copy on Cloudflare
+
+Cloudflare builds the same site from `main`, at
+https://gabriel-for-denver.gabriel-konkle.workers.dev. The domain still points at
+Netlify. `wrangler.jsonc` says what Cloudflare serves, which is only the built
+files, and the build variables are set in Cloudflare. Cloudflare sets
+`WORKERS_CI` on its builds, and two things in `astro.config.mjs` go by it:
+
+- Every photo size is made during the build, because Netlify's resizing service
+  isn't there.
+- The copy's own address is kept out of search results. The domain isn't, so the
+  same build can serve it later.

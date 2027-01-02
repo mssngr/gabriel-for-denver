@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shouldNoindex } from './deploy-context'
+import { noindexHeaders, shouldNoindex } from './deploy-context'
 
 describe('shouldNoindex', () => {
   it('keeps production indexable', () => {
@@ -32,5 +32,26 @@ describe('shouldNoindex', () => {
     // Netlify sets the variable to an empty string in some contexts, which is
     // absence rather than a context named "".
     expect(shouldNoindex('')).toBe(false)
+  })
+})
+
+describe('noindexHeaders', () => {
+  it('hides the whole of a Netlify deploy that is not the live site', () => {
+    expect(noindexHeaders({ CONTEXT: 'branch-deploy' })).toBe(
+      '/*\n  X-Robots-Tag: noindex\n',
+    )
+  })
+
+  it('writes nothing for the live site or a local build', () => {
+    expect(noindexHeaders({ CONTEXT: 'production' })).toBeUndefined()
+    expect(noindexHeaders({})).toBeUndefined()
+  })
+
+  it('hides only the workers.dev address of a Cloudflare build', () => {
+    // The same files are served at the domain, so a rule for every address
+    // would take the whole site out of search results.
+    expect(noindexHeaders({ WORKERS_CI: '1' })).toBe(
+      'https://:name.gabriel-konkle.workers.dev/*\n  X-Robots-Tag: noindex\n',
+    )
   })
 })

@@ -1,5 +1,5 @@
 /**
- * Which Netlify deploy contexts should be kept out of search results.
+ * Which copies of the site should be kept out of search results.
  *
  * Netlify adds `X-Robots-Tag: noindex` to deploy previews and to *stale*
  * branch deploys, but not to the current deploy of a live branch. Since every
@@ -17,3 +17,30 @@ const PRODUCTION = 'production'
  */
 export const shouldNoindex = (context: string | undefined): boolean =>
   Boolean(context) && context !== PRODUCTION
+
+/** The build variables that say who is building the site, and for what. */
+interface BuildVariables {
+  /** Set by Netlify, to its deploy context. */
+  CONTEXT?: string
+  /** Set by Cloudflare, to `1`. */
+  WORKERS_CI?: string
+}
+
+const noindexRule = (addresses: string) =>
+  `${addresses}\n  X-Robots-Tag: noindex\n`
+
+/**
+ * The rule a build adds to its `_headers` file, if it needs one. Netlify makes
+ * a deploy for each address, so its rule covers the whole deploy. Cloudflare
+ * serves one build at both the domain and its own workers.dev address, so that
+ * rule names the workers.dev one.
+ */
+export const noindexHeaders = ({
+  CONTEXT,
+  WORKERS_CI,
+}: BuildVariables): string | undefined => {
+  if (WORKERS_CI) {
+    return noindexRule('https://:name.gabriel-konkle.workers.dev/*')
+  }
+  return shouldNoindex(CONTEXT) ? noindexRule('/*') : undefined
+}

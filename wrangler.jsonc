@@ -1,0 +1,12 @@
+{
+  // Serves the site on Cloudflare: only the built files, with no server code.
+  // The domain's route is set in Cloudflare, not here.
+  "name": "gabriel-for-denver",
+  "compatibility_date": "2026-12-30",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  // Cloudflare won't build a branch's preview without this.
+  "previews": {}
+}

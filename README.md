@@ -64,7 +64,8 @@ All commands are run from the root of the project, from a terminal:
 
 There is no `preview` command worth documenting: `astro preview` exists as a
 script, but the Netlify adapter doesn't support it. Preview a build on a
-Netlify deploy preview instead.
+Netlify deploy preview instead. To run a Cloudflare build, build it with
+`WORKERS_CI=1 bun run build` and serve it with `bunx wrangler@4 dev`.
 
 ## 👀 Want to learn more?
 
