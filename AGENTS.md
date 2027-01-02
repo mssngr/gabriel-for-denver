@@ -190,3 +190,7 @@ files, and the build variables are set in Cloudflare. Cloudflare sets
   isn't there.
 - The copy's own address is kept out of search results. The domain isn't, so the
   same build can serve it later.
+
+Taking donations again needs code there first: `/api/donate/intent` runs on
+Netlify only, so on Cloudflare the form would come back without a payment
+endpoint to answer it.

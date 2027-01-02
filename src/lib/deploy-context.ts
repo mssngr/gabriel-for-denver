@@ -26,21 +26,31 @@ interface BuildVariables {
   WORKERS_CI?: string
 }
 
+/** Keeps every page at the addresses out of search results. */
 const noindexRule = (addresses: string) =>
   `${addresses}\n  X-Robots-Tag: noindex\n`
 
 /**
- * The rule a build adds to its `_headers` file, if it needs one. Netlify makes
- * a deploy for each address, so its rule covers the whole deploy. Cloudflare
- * serves one build at both the domain and its own workers.dev address, so that
- * rule names the workers.dev one.
+ * Lets browsers keep the files whose names change with their content. The
+ * Netlify adapter asks Netlify for this in a file that Cloudflare doesn't read.
  */
-export const noindexHeaders = ({
+const longCacheRule =
+  '/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+
+/**
+ * The rules a build adds to its `_headers` file, if it needs any. Netlify makes
+ * a deploy for each address, so its noindex rule covers the whole deploy.
+ * Cloudflare serves one build at both the domain and its own workers.dev
+ * address, so that rule names the workers.dev one.
+ */
+export const headerRules = ({
   CONTEXT,
   WORKERS_CI,
 }: BuildVariables): string | undefined => {
   if (WORKERS_CI) {
-    return noindexRule('https://:name.gabriel-konkle.workers.dev/*')
+    return (
+      noindexRule('https://:name.gabriel-konkle.workers.dev/*') + longCacheRule
+    )
   }
   return shouldNoindex(CONTEXT) ? noindexRule('/*') : undefined
 }

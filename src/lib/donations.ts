@@ -1,7 +1,8 @@
 /**
  * Whether the campaign is taking donations. This one line is the switch: set
  * it to `true` and the donate pages, the form, its payment endpoint and every
- * Donate button come back.
+ * Donate button come back. On Cloudflare the payment endpoint doesn't; see
+ * AGENTS.md, Deploys.
  *
  * While it is `false`, `astro.config.mjs` redirects the donate pages to the
  * closed notice, `/api/donate/intent` refuses to start a payment, and the

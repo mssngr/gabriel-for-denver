@@ -4,7 +4,7 @@ import netlify from '@astrojs/netlify'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, fontProviders } from 'astro/config'
-import { noindexHeaders } from './src/lib/deploy-context'
+import { headerRules } from './src/lib/deploy-context'
 import { DONATIONS_OPEN, donationRedirects } from './src/lib/donations'
 import { issueRedirects } from './src/lib/redirects'
 import { includeInSitemap, readDraftGuideSlugs } from './src/lib/sitemap'
@@ -13,16 +13,16 @@ import { includeInSitemap, readDraftGuideSlugs } from './src/lib/sitemap'
 // filter below runs per page.
 const draftGuideSlugs = readDraftGuideSlugs()
 
-// Keeps copies of the site, such as the `content` branch deploy, out of search
-// results; `noindexHeaders` carries the reasoning and the cases.
-const noindexNonProduction = () => ({
-  name: 'noindex-non-production',
+// Adds the header rules a host needs, above all the one that keeps copies of the
+// site out of search results; `headerRules` carries the reasoning and the cases.
+const addHeaderRules = () => ({
+  name: 'add-header-rules',
   hooks: {
     'astro:build:done': async ({ dir, logger }) => {
-      const headers = noindexHeaders(process.env)
-      if (!headers) return
-      await appendFile(new URL('_headers', dir), headers)
-      logger.info(`noindex _headers rule added for ${headers.split('\n')[0]}`)
+      const rules = headerRules(process.env)
+      if (!rules) return
+      await appendFile(new URL('_headers', dir), rules)
+      logger.info(`added to _headers:\n${rules}`)
     },
   },
 })
@@ -32,7 +32,7 @@ export default defineConfig({
   site: 'https://gabrielfordenver.com',
   integrations: [
     sitemap({ filter: page => includeInSitemap(page, draftGuideSlugs) }),
-    noindexNonProduction(),
+    addHeaderRules(),
   ],
   vite: {
     plugins: [tailwindcss()],
