@@ -1,5 +1,6 @@
 /**
- * Which copies of the site should be kept out of search results.
+ * The `_headers` rules each kind of build needs, above all the one that keeps
+ * copies of the site out of search results.
  *
  * Netlify adds `X-Robots-Tag: noindex` to deploy previews and to *stale*
  * branch deploys, but not to the current deploy of a live branch. Since every
