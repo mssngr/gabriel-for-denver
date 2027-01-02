@@ -151,8 +151,9 @@ So CMS saves are batched rather than published one at a time. Sveltia
 
 - `content` gets a Netlify **branch deploy**, which costs 0 credits. That is the
   preview URL for proofreading an edit immediately after saving it. Cloudflare
-  builds only `main`. Before Netlify's copy goes, the preview needs a new home, and
-  so does the editor's sign-in, which is Netlify's too.
+  builds only `main`. Before Netlify's copy goes, these need a new home: this
+  preview, a pull request's preview (see `README.md`), the editor's sign-in, and
+  the **Deploy failed** email below.
 - `.github/workflows/publish-content.yml` fast-forwards `main` to `content` once
   a day (12:17 UTC), turning a day of saves into one paid production deploy. It
   also has a **Run workflow** button for publishing sooner. It will not publish
