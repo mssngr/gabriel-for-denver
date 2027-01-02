@@ -1,7 +1,7 @@
 # Gabriel for Denver
 
 The campaign site for Gabriel Konkle, candidate for Denver City Council At-Large.
-Built with Astro, deployed on Netlify, and edited through Sveltia CMS at `/admin`.
+Built with Astro, hosted on Cloudflare, and edited through Sveltia CMS at `/admin`.
 
 Conventions this repo expects — commands, test style, how content and the CMS fit
 together — are in [AGENTS.md](AGENTS.md). Design proposals live in

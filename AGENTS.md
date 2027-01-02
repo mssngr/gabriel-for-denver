@@ -140,16 +140,20 @@ Consult these guides before working on related tasks:
 
 ## Deploys
 
-The site is hosted on Netlify and deploys from `main`. Netlify bills **15 credits
-per production deploy** and meters no build minutes, so the cost of a deploy is
-the deploy itself — moving the build elsewhere would save nothing, and the only
-lever that matters is deploying less often.
+Cloudflare hosts the site and builds it from `main`; see "Hosting" below. Netlify
+hosted it until January 2, 2027. Its copy stays until mid-January as the way back,
+and still deploys too. Netlify bills **15 credits per production deploy** and
+meters no build minutes, so there the only lever that matters is deploying less
+often.
 
 So CMS saves are batched rather than published one at a time. Sveltia
 (`public/admin/config.yml`) commits to **`content`**, not `main`:
 
 - `content` gets a Netlify **branch deploy**, which costs 0 credits. That is the
-  preview URL for proofreading an edit immediately after saving it.
+  preview URL for proofreading an edit immediately after saving it. Cloudflare
+  builds only `main`. Before Netlify's copy goes, these need a new home: this
+  preview, a pull request's preview (see `README.md`), the editor's sign-in, and
+  the **Deploy failed** email below.
 - `.github/workflows/publish-content.yml` fast-forwards `main` to `content` once
   a day (12:17 UTC), turning a day of saves into one paid production deploy. It
   also has a **Run workflow** button for publishing sooner. It will not publish
@@ -174,22 +178,24 @@ is a dashboard setting rather than code, so nothing in this repo enforces it or 
 tell you whether it is on — confirm it is before relying on it, because an
 unannounced failed build is otherwise completely silent. Note it must cover branch
 deploys, not just production, or a broken `content` build is invisible until publish.
+A build that fails only on Cloudflare shows as a failed check on the commit.
 
 If content changes stop appearing on the live site, check whether the daily
-**Publish content** workflow ran, then the Netlify deploy log.
+**Publish content** workflow ran, then the build's log in Cloudflare.
 
-### The copy on Cloudflare
+### Hosting
 
-Cloudflare builds the same site from `main`, at
-https://gabriel-for-denver.gabriel-konkle.workers.dev. The domain still points at
-Netlify. `wrangler.jsonc` says what Cloudflare serves, which is only the built
-files, and the build variables are set in Cloudflare. Cloudflare sets
-`WORKERS_CI` on its builds, and three things in `astro.config.mjs` go by it:
+Cloudflare builds https://gabrielfordenver.com from `main`. The same build also
+answers at https://gabriel-for-denver.gabriel-konkle.workers.dev. `wrangler.jsonc`
+says what Cloudflare serves, which is only the built files. The build variables,
+and the domain's route and DNS, are set in Cloudflare. The Instagram photos need
+the variable `FEEDFRAMER_API_KEY`, and change only when the site is built.
+Cloudflare sets `WORKERS_CI` on its builds, and three things in
+`astro.config.mjs` go by it:
 
 - Every photo size is made during the build, because Netlify's resizing service
   isn't there.
-- The copy's own address is kept out of search results. The domain isn't, so the
-  same build can serve it later.
+- The workers.dev address is kept out of search results. The domain isn't.
 - Browsers may keep the files in `/_astro/`. On Netlify, the adapter asks for
   that.
 
