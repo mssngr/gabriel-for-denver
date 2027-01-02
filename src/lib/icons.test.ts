@@ -4,11 +4,11 @@ import { resolveIcon } from './icons'
 const registry = { MapPinHouse: 'MapPinHouse component', Apple: 'Apple component' }
 
 describe('resolveIcon', () => {
-  it('finds the icon an editor named', () => {
+  it('finds the icon an entry names', () => {
     expect(resolveIcon('Apple', registry)).toBe('Apple component')
   })
 
-  // The reason this function exists: the CMS field is free text, and the
+  // The reason this function exists: the field is free text, and the
   // header renders one icon per guide on every page of the site, so a typo
   // used to take the whole build down rather than one page.
   it('gives back nothing for a name that is not an icon', () => {

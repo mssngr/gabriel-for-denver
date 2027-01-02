@@ -18,35 +18,14 @@ the command.
 
 ## CI
 
-The suite itself lives in `.github/actions/suite` — `bun run test` then
-`bun run build` — so that everything which needs to ask "does this tree pass?"
-asks it the same way.
-
-`.github/workflows/test.yml` runs it on every PR into `main` and every push to
-`content`. Its job is named **test**, and that is a **required status check on
+`.github/workflows/test.yml` runs `bun run test`, then `bun run build`, on every
+PR into `main`. Its job is named **test**, and that is a **required status check on
 `main`**. That name is load-bearing, and it fails *closed*: rename the job
-without updating the ruleset and every push to `main` is rejected for a check
-that can never report — the daily publish included. It does not quietly stop
-protecting the branch, it stops the branch working.
+without updating the ruleset and nothing can merge, because the check it waits for
+never reports.
 
-Requiring it has three consequences worth knowing before you push:
-
-- **`main` no longer accepts a direct push** unless that exact commit already
-  has a passing `test` status. Ordinary code changes go through a PR.
-- **`content` pushes are checked for this reason.** publish-content.yml
-  fast-forwards `main` to a `content` commit, and GitHub lets a direct push
-  through only when the commit being pushed already carries a passing check.
-  Drop that trigger and the daily publish stops working.
-- **sync-content.yml runs the suite itself and reports the result.** GitHub
-  starts no workflow run for a push made with `GITHUB_TOKEN`, so the merge
-  commits that workflow creates are invisible to `test.yml` — and a commit
-  with no `test` status can never be fast-forwarded onto `main`. Nothing would
-  ever come along to check it later, so that would stall publishing for good
-  rather than briefly. It posts the status through the statuses API, which
-  satisfies the same required check a check run does.
-
-The side benefit is that a CMS entry failing its Zod schema now fails CI on
-`content` at save time, rather than only surfacing as a stalled publish.
+So `main` doesn't accept a direct push. Every change goes through a PR, one to the
+content included.
 
 ## Development
 
@@ -80,22 +59,19 @@ and `src/lib/instagram.test.ts` first:
 - Build test data with a plain function taking `Partial<T>` overrides. Prefer
   dependency injection over `vi.mock` where the source allows it.
 
-## Content and the CMS
+## Content
 
-The Deploys section below is the constraint that matters most here: a schema
-that can reject an editor's entry is a schema that can stop the whole site from
-building, and because saves are batched, a bad entry can sit unnoticed until the
-daily publish fails. So:
+Everything the pages say is in `src/content/`, one YAML file per entry. To change
+it, edit the file, in both languages, and open a PR. Merging it publishes it.
 
-- **Prefer permissive Zod schemas.** Validate at the point of entry instead —
-  Sveltia's `select`, `pattern` and `required` options catch a bad value in the
-  editor, where the person who typed it can fix it. Reserve build-time
-  assertions for cross-entry invariants a form genuinely cannot check.
-- **`src/content.config.ts` and `public/admin/config.yml` ship together.** A
-  schema change without the matching CMS change produces content nobody can
-  edit; a CMS change without the schema change produces a saved entry that
-  breaks the build. Every optional Zod field needs `required: false` in the CMS,
-  or it becomes mandatory in the form.
+The site had an editor at `/admin` until January 2027, which was retired with the
+campaign over. Its notes on what each field is for are in the history:
+`git show f4196a6:public/admin/config.yml`. It also rejected some bad values that
+nothing checks now, such as a source link that isn't a web address.
+
+- **Prefer permissive Zod schemas** in `src/content.config.ts` and what it imports.
+  One entry they reject stops the whole site from building, so reserve them for
+  what would break a page.
 - Content is YAML with markdown inside string fields, parsed at render with
   `marked.parse()`. `slug` is always an explicit field, not derived from the
   filename.
@@ -140,48 +116,18 @@ Consult these guides before working on related tasks:
 
 ## Deploys
 
-Cloudflare hosts the site and builds it from `main`; see "Hosting" below. Netlify
-hosted it until January 2, 2027. Its copy stays until mid-January as the way back,
-and still deploys too. Netlify bills **15 credits per production deploy** and
-meters no build minutes, so there the only lever that matters is deploying less
-often.
-
-So CMS saves are batched rather than published one at a time. Sveltia
-(`public/admin/config.yml`) commits to **`content`**, not `main`:
-
-- `content` gets a Netlify **branch deploy**, which costs 0 credits. That is the
-  preview URL for proofreading an edit immediately after saving it. Cloudflare
-  builds only `main`. Before Netlify's copy goes, these need a new home: this
-  preview, a pull request's preview (see `README.md`), the editor's sign-in, and
-  the **Deploy failed** email below.
-- `.github/workflows/publish-content.yml` fast-forwards `main` to `content` once
-  a day (12:17 UTC), turning a day of saves into one paid production deploy. It
-  also has a **Run workflow** button for publishing sooner. It will not publish
-  a commit whose tests have not passed — see CI above.
-- `.github/workflows/sync-content.yml` brings `content` up to date whenever code
-  lands on `main`, so the preview reflects current code and `main` stays an
-  ancestor of `content` — which is what keeps publishing a fast-forward rather
-  than a merge into production.
-
-There is still no editorial workflow and no pull request between an editor and
-production; the gap is now time, not review.
+Cloudflare hosts the site and builds it from `main`; see "Hosting" below. So a
+merge publishes the site, in a few minutes.
 
 Content is validated by Zod schemas in `src/content.config.ts`. A single entry that
-fails validation fails the *whole build*, not just its own page, so the site silently
-stops updating until it is fixed. Batching makes catching this *earlier* cheaper and
-*later* more costly: the `content` branch deploy fails as soon as the bad entry is
-saved, but if nobody looks, the daily publish is what stalls.
+fails validation fails the *whole build*, not just its own page. The **test** check
+catches that on the PR. A build that fails only on Cloudflare shows as a failed
+check on the commit, and the site stays as it was.
 
-The signal for that is Netlify's **Deploy failed** notification, which emails whoever
-is configured under Site configuration → Notifications → Deploy notifications. That
-is a dashboard setting rather than code, so nothing in this repo enforces it or can
-tell you whether it is on — confirm it is before relying on it, because an
-unannounced failed build is otherwise completely silent. Note it must cover branch
-deploys, not just production, or a broken `content` build is invisible until publish.
-A build that fails only on Cloudflare shows as a failed check on the commit.
-
-If content changes stop appearing on the live site, check whether the daily
-**Publish content** workflow ran, then the build's log in Cloudflare.
+Netlify hosted the site until January 2, 2027. Its copy stays until mid-January as
+the way back, and each merge still updates it, for **15 credits**. Two things go
+with it: a PR's preview there, and the **Deploy failed** email. The `content` branch
+is left from the retired editor. Nothing publishes it or keeps it up to date.
 
 ### Hosting
 

@@ -65,7 +65,7 @@ describe('sortBallot', () => {
     expect(sortBallot(items).map(item => item.data.slug)).toEqual(['2h', '2k'])
   })
 
-  // An easy CMS slip: two items given the same order. They must still sort
+  // An easy slip: two items given the same order. They must still sort
   // the same way on every build.
   it('breaks a tie on order by slug', () => {
     const items = [

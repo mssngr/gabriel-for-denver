@@ -3,8 +3,7 @@
  * copies of the site out of search results.
  *
  * Netlify adds `X-Robots-Tag: noindex` to deploy previews and to *stale*
- * branch deploys, but not to the current deploy of a live branch. Since every
- * CMS save branch-deploys `content` (see AGENTS.md, "Deploys"), that URL is a
+ * branch deploys, but not to the current deploy of a live branch. That URL is a
  * full copy of the site and would otherwise be indexable duplicate content.
  */
 

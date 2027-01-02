@@ -184,10 +184,9 @@ describe('resolveHero', () => {
     })
   })
 
-  // Deliberately resolved rather than validated: a Sveltia save commits
-  // straight to main, so a schema that can reject an editor's entry is a
-  // schema that can take the whole site's next build down. Both fields set is
-  // a render decision, not an error.
+  // Deliberately resolved rather than validated: a schema that can reject an
+  // entry is a schema that can take the whole site's next build down. Both
+  // fields set is a render decision, not an error.
   it('prefers the statistic when a plank carries both a stat and a quote', () => {
     const plank = makePlank({
       statValue: '30%',
@@ -216,10 +215,9 @@ describe('assertGuideRefs', () => {
     expect(() => assertGuideRefs([makeGuide()], [makePlank()])).not.toThrow()
   })
 
-  // The runtime failure this guards against is specific: Sveltia's relation
-  // widget fails open, so a guide saved with an empty `slug` makes its planks
-  // silently store the guide's *title* instead. The message has to name both
-  // sides or that is very hard to diagnose from a red build.
+  // The slip this guards against is specific: a plank that names its guide by
+  // the *title* instead of the `slug`. The message has to name both sides or
+  // that is very hard to diagnose from a red build.
   it('names the orphan and lists the known guides', () => {
     const orphan = makePlank({ guide: 'Housing Crisis' })
     expect(() => assertGuideRefs([makeGuide()], [orphan])).toThrow(
@@ -494,9 +492,8 @@ describe('schemas', () => {
     expect(guideSchema.parse(withoutStatus).status).toBe('draft')
   })
 
-  // The CMS used to store related guides as a plain list of slugs. An editor
-  // with the old admin page still open could save that shape after this
-  // deploys, and a schema that rejected it would take the whole build down.
+  // Older entries hold related guides as a plain list of slugs, and a schema
+  // that rejected those would take the whole build down.
   it('still accepts related guides saved as plain slugs', () => {
     const withLegacyRelated = {
       ...makeGuide().data,
@@ -512,9 +509,8 @@ describe('schemas', () => {
     expect(() => plankSchema.parse(plank.data)).not.toThrow()
   })
 
-  // A source URL is checked by the CMS field's own `pattern`, not by Zod: a
-  // Sveltia save is a commit to main, so a strict check here would turn one
-  // typo into a failed build for the whole site.
+  // A strict check here would turn one typo into a failed build for the whole
+  // site.
   it('accepts a source URL without second-guessing it', () => {
     const plank = makePlank({
       sources: [
@@ -530,9 +526,8 @@ describe('plankAnchor', () => {
     expect(plankAnchor('legalize-multi-unit')).toBe('plank-legalize-multi-unit')
   })
 
-  // `slug` is a free-text CMS field, so an editor can type something that is
-  // not URL-safe. The anchor is a permalink; it has to survive that.
-  it('normalizes a slug an editor typed loosely', () => {
+  // `slug` is free text, so it can hold something that is not URL-safe. The anchor is a permalink; it has to survive that.
+  it('normalizes a loosely typed slug', () => {
     expect(plankAnchor('Legalize Multi Unit!')).toBe(
       'plank-legalize-multi-unit',
     )
@@ -557,7 +552,7 @@ describe('plankUrl', () => {
     ).toBe('https://gabrielfordenver.com/platform/housing#plank-co-living')
   })
 
-  it('normalizes a slug an editor typed loosely, same as plankAnchor', () => {
+  it('normalizes a loosely typed slug, same as plankAnchor', () => {
     expect(
       plankUrl('https://gabrielfordenver.com/platform/housing', 'Co Living!'),
     ).toBe('https://gabrielfordenver.com/platform/housing#plank-co-living')

@@ -3,7 +3,7 @@ import * as icons from '@lucide/astro'
 import { resolveIcon } from '../lib/icons'
 
 const props = Astro.props
-// `lucideIcon` is free text in the CMS, and the header draws one icon per
+// `lucideIcon` is free text, and the header draws one icon per
 // guide on every page, so a typo would otherwise fail the whole build rather
 // than one page. See src/lib/icons.ts.
 const Icon = resolveIcon(props.name, icons)

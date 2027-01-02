@@ -67,8 +67,7 @@ export const ballotItemSchema = z.object({
       z.object({
         label: z.string(),
         label_es: z.string().optional(),
-        // Not `.url()`, for the reason given on plankSchema's sources: the
-        // CMS field's `pattern` catches a typo where it can be fixed.
+        // Not `.url()`, for the reason given on plankSchema's sources.
         url: z.string(),
       }),
     )
@@ -205,7 +204,7 @@ export function guidePath(lang: Lang): string {
 
 /**
  * An item's own page, which the Share button sends (Q9). Slugs are routes
- * here, so `og` is reserved for the image folder and the CMS rejects it.
+ * here, so `og` is reserved for the image folder. Nothing checks that.
  */
 export function itemPath(slug: string, lang: Lang): string {
   return `${guidePath(lang)}/${slug}`
