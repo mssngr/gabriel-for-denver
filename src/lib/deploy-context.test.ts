@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shouldNoindex } from './deploy-context'
+import { headerRules, shouldNoindex } from './deploy-context'
 
 describe('shouldNoindex', () => {
   it('keeps production indexable', () => {
@@ -32,5 +32,35 @@ describe('shouldNoindex', () => {
     // Netlify sets the variable to an empty string in some contexts, which is
     // absence rather than a context named "".
     expect(shouldNoindex('')).toBe(false)
+  })
+})
+
+describe('headerRules', () => {
+  it('hides the whole of a Netlify deploy that is not the live site', () => {
+    expect(headerRules({ CONTEXT: 'branch-deploy' })).toBe(
+      '/*\n  X-Robots-Tag: noindex\n',
+    )
+  })
+
+  it('writes nothing for the live site or a local build', () => {
+    expect(headerRules({ CONTEXT: 'production' })).toBeUndefined()
+    expect(headerRules({})).toBeUndefined()
+  })
+
+  it('hides only the workers.dev address of a Cloudflare build', () => {
+    // The same files are served at the domain, so a rule for every address
+    // would take the whole site out of search results.
+    const rules = headerRules({ WORKERS_CI: '1' })
+    expect(rules).toContain(
+      'https://:name.gabriel-konkle.workers.dev/*\n  X-Robots-Tag: noindex\n',
+    )
+    expect(rules?.match(/noindex/g)).toHaveLength(1)
+  })
+
+  it('lets browsers keep the files a Cloudflare build names by content', () => {
+    // On Netlify the adapter asks for this, in a file only Netlify reads.
+    expect(headerRules({ WORKERS_CI: '1' })).toContain(
+      '/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n',
+    )
   })
 })
